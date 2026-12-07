@@ -81,6 +81,8 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Calcul avec immediat (format I) */
         case OP_ADDI: 
+            mr->regs[rd] = mr->regs[rs1] + imm_I(mr->IR);
+            break;
         case OP_SLTI: 
         case OP_SLTIU: 
         case OP_XORI:
