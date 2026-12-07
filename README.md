@@ -12,7 +12,7 @@ Légende : ✅ fait · ⬜ à faire
 
 | # | Instruction | Implémentée | Testée | Fonctionne |
 |:-:|:-----------:|:-----------:|:------:|:----------:|
-| 1 | `ADD` | ⬜ | ⬜ | ⬜ |
+| 1 | `ADD` | ✅ | ⬜ | ⬜ |
 | 2 | `SUB` | ⬜ | ⬜ | ⬜ |
 | 3 | `SLL` | ⬜ | ⬜ | ⬜ |
 | 4 | `SRL` | ⬜ | ⬜ | ⬜ |
@@ -42,7 +42,7 @@ Légende : ✅ fait · ⬜ à faire
 
 | # | Instruction | Implémentée | Testée | Fonctionne |
 |:-:|:-----------:|:-----------:|:------:|:----------:|
-| 1 | `ADDI` | ⬜ | ⬜ | ⬜ |
+| 1 | `ADDI` | ✅ | ⬜ | ⬜ |
 | 2 | `SLTI` | ⬜ | ⬜ | ⬜ |
 | 3 | `SLTIU` | ⬜ | ⬜ | ⬜ |
 | 4 | `XORI` | ⬜ | ⬜ | ⬜ |
@@ -91,8 +91,8 @@ Légende : ✅ fait · ⬜ à faire
 
 | # | Instruction | Implémentée | Testée | Fonctionne |
 |:-:|:-----------:|:-----------:|:------:|:----------:|
-| 1 | `LUI` | ⬜ | ⬜ | ⬜ |
-| 2 | `AUIPC` | ⬜ | ⬜ | ⬜ |
+| 1 | `LUI` | ✅ | ⬜ | ⬜ |
+| 2 | `AUIPC` | ✅ | ⬜ | ⬜ |
 
 ### Format J : saut
 
@@ -104,7 +104,7 @@ Légende : ✅ fait · ⬜ à faire
 
 | # | Instruction | Implémentée | Testée | Fonctionne |
 |:-:|:-----------:|:-----------:|:------:|:----------:|
-| 1 | `EBREAK` | ⬜ | ⬜ | ⬜ |
+| 1 | `EBREAK` | ✅ | ⬜ | ⬜ |
 | 2 | `ECALL (non demandée)` | ⬜ | ⬜ | ⬜ |
 
 > Les instructions d'interruption (`RETI`, `WFI`, `CSRR*`) ne font pas partie du projet pour l'instant.
