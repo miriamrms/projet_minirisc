@@ -92,7 +92,7 @@ void minirisc_decode_and_execute(minirisc_t *mr){
         case OP_SLTI: 
             mr->regs[rd] = ((int32_t)mr->regs[rs1] < imm_I(mr->IR)) ? 1 : 0;
             break;
-            
+
         case OP_SLTIU: 
             mr->regs[rd] = (mr->regs[rs1] < (uint32_t)imm_I(mr->IR)) ? 1 : 0;
             break;
@@ -165,41 +165,75 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Sauts */
         case OP_JAL: 
+            break;
         case OP_JALR:
+            break;
 
 
         /* Branchements (format B) */
         case OP_BEQ: 
+            break;
         case OP_BNE: 
+            break;
         case OP_BLT:
+            break;
         case OP_BGE: 
+            break; 
         case OP_BLTU: 
+            break;
         case OP_BGEU:
+            break;
 
 
         /* Lectures memoire (format I) */
         case OP_LB: 
+            break;
         case OP_LH: 
+            break;
         case OP_LW: 
+            break;
         case OP_LBU: 
+            break;
         case OP_LHU:
+            break;
 
 
         /* Ecritures memoire (format S) */
-        case OP_SB: 
+        case OP_SB: {
+
+            uint32_t addr = mr->regs[rs1] + imm_S(mr->IR);
+            
+            if(platform_write(mr->platform, PLATFORM_ACCESS_BYTE, addr, mr->regs[rd] & 0xFF) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
+            break;
+        }
+
         case OP_SH: 
+            break;
         case OP_SW:
+            break;
 
 
         /* Multiplication et division (format R) */
         case OP_MUL: 
+            break;
         case OP_MULH: 
+            break;
         case OP_MULHSU: 
+            break;
         case OP_MULHU:
+            break;
         case OP_DIV: 
+            break;
         case OP_DIVU: 
+            break;
         case OP_REM: 
+            break;
         case OP_REMU:
+            break;
 
 
         /* Systeme */
