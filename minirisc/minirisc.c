@@ -88,9 +88,11 @@ void minirisc_decode_and_execute(minirisc_t *mr){
         case OP_ADDI: 
             mr->regs[rd] = mr->regs[rs1] + imm_I(mr->IR);
             break;
+
         case OP_SLTI: 
             mr->regs[rd] = ((int32_t)mr->regs[rs1] < imm_I(mr->IR)) ? 1 : 0;
             break;
+            
         case OP_SLTIU: 
             mr->regs[rd] = (mr->regs[rs1] < (uint32_t)imm_I(mr->IR)) ? 1 : 0;
             break;
@@ -126,14 +128,39 @@ void minirisc_decode_and_execute(minirisc_t *mr){
             break;
             
         case OP_SUB: 
+            mr->regs[rd] = mr->regs[rs1] - mr->regs[rs2];
+            break;
         case OP_SLL: 
+            mr->regs[rd] = mr->regs[rs1] << (mr->regs[rs2] & 0x1F);
+            break;
+
         case OP_SRL: 
+            mr->regs[rd] = mr->regs[rs1] >> (mr->regs[rs2] & 0x1F);
+            break;
+
         case OP_SRA:
+            mr->regs[rd] = (int32_t)mr->regs[rs1] >> (mr->regs[rs2] & 0x1F);
+            break;
+
         case OP_SLT: 
+            mr->regs[rd] = (int32_t)mr->regs[rs1] < (int32_t)mr->regs[rs2] ? 1 : 0;
+            break;
+
         case OP_SLTU: 
+            mr->regs[rd] = mr->regs[rs1] < mr->regs[rs2] ? 1 : 0;
+            break;
+
         case OP_XOR: 
+            mr->regs[rd] = mr->regs[rs1] ^ mr->regs[rs2];
+            break;
+
         case OP_OR: 
+            mr->regs[rd] = mr->regs[rs1] | mr->regs[rs2];
+            break;
+
         case OP_AND:
+            mr->regs[rd] = mr->regs[rs1] & mr->regs[rs2];
+            break;
 
 
         /* Sauts */
