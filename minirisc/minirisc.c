@@ -36,8 +36,14 @@ void minirisc_free(minirisc_t *mr){
 /**
  * Read the instruction pointed to by PC and place it in IR
  */
-void minirisc_fetch(minirisc_t *mr) {
-
+void minirisc_fetch(minirisc_t *mr){
+    if(platform_read(mr->platform, PLATFORM_ACCESS_WORD, mr->PC, &mr->IR)!=0){
+        /*si le platform_read echoue on met les var error et halt à 0
+        pour que le prog sait qu'on a un erreur sinon le programme stocke l'instruction
+        a executer dans mr->IR et il peut continuer a decoder et a s'executer */
+        mr->error = 1;
+        mr->halt = 1;
+    }
 }
 
 /* Decode l'instruction contenue dans IR et l'execute. */
