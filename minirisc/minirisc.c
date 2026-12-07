@@ -77,22 +77,54 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Format U */
         case OP_LUI:
+            mr->regs[rd] = imm_U(mr->IR);
+            break;
+            
         case OP_AUIPC: 
+            mr->regs[rd] = mr->PC + imm_U(mr->IR);
+            break;
 
         /* Calcul avec immediat (format I) */
         case OP_ADDI: 
+            mr->regs[rd] = mr->regs[rs1] + imm_I(mr->IR);
+            break;
         case OP_SLTI: 
+            mr->regs[rd] = ((int32_t)mr->regs[rs1] < imm_I(mr->IR)) ? 1 : 0;
+            break;
         case OP_SLTIU: 
+            mr->regs[rd] = (mr->regs[rs1] < (uint32_t)imm_I(mr->IR)) ? 1 : 0;
+            break;
+
         case OP_XORI:
-        case OP_ORI:  
+            mr->regs[rd] = mr->regs[rs1] ^ imm_I(mr->IR);
+            break;
+
+        case OP_ORI: 
+            mr->regs[rd] = mr->regs[rs1] | imm_I(mr->IR);
+            break; 
+
         case OP_ANDI: 
+            mr->regs[rd] = mr->regs[rs1] & imm_I(mr->IR);
+            break; 
+
         case OP_SLLI:  
+            mr->regs[rd] = mr->regs[rs1] << (imm_I(mr->IR) & 0x1F);
+            break;
+
         case OP_SRLI: 
+            mr->regs[rd] = mr->regs[rs1] >> (imm_I(mr->IR) & 0x1F);
+            break;
+
         case OP_SRAI:
+            mr->regs[rd] = (int32_t)mr->regs[rs1] >> (imm_I(mr->IR) & 0x1F);
+            break;
 
 
         /* Calcul registre-registre (format R) */
         case OP_ADD: 
+            mr->regs[rd] = mr->regs[rs1] + mr->regs[rs2];
+            break;
+            
         case OP_SUB: 
         case OP_SLL: 
         case OP_SRL: 
@@ -146,6 +178,8 @@ void minirisc_decode_and_execute(minirisc_t *mr){
         /* Systeme */
         case OP_ECALL: 
         case OP_EBREAK:
+            mr->halt = 1;
+            return;
 
         default:
             /* Instruction inconnue : on arrete avec une erreur. */
