@@ -165,6 +165,7 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Sauts */
         case OP_JAL: 
+        {
               /* Les bits 31-12 de IR contiennent imm[20:1] (20 bits)
                On les extrait puis on decale de 1 a gauche le bit 0 de l'offset vaut toujours 0 */
             uint32_t offset = ((mr->IR >> 12) & 0xFFFFF) << 1;
@@ -178,6 +179,7 @@ void minirisc_decode_and_execute(minirisc_t *mr){
             mr->next_PC = mr->PC + offset;
             break;
         }
+
         case OP_JALR:{
         /* immediat est sur les bits 31-20 (12 bits) */
             uint32_t offset = (mr->IR >> 20) & 0xFFF;
@@ -355,13 +357,24 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Multiplication et division (format R) */
         case OP_MUL: 
+            mr->regs[rd] = mr->regs[rs1] * mr->regs[rs2];
             break;
+
         case OP_MULH: 
+            /* 32 bits de poids fort de rs1 (signe) x rs2 (signe) */
+            mr->regs[rd] = (uint32_t)(((int64_t)(int32_t)mr->regs[rs1] * (int64_t)(int32_t)mr->regs[rs2]) >> 32);      
             break;
+
         case OP_MULHSU: 
+            /* 32 bits de poids fort de rs1 (signe) x rs2 (non signe) */
+            mr->regs[rd] = (uint32_t)(((int64_t)(int32_t)mr->regs[rs1] * (int64_t)mr->regs[rs2]) >> 32);
             break;
+
         case OP_MULHU:
+            /* 32 bits de poids fort, non signe x non signe */
+            mr->regs[rd] = (uint32_t)(((uint64_t)mr->regs[rs1] * (uint64_t)mr->regs[rs2]) >> 32);
             break;
+
         case OP_DIV: {
             int32_t a = (int32_t)mr->regs[rs1];/*le nombre qu'on divise, pris dans le registre rs1*/
             int32_t b = (int32_t)mr->regs[rs2];/*le diviseur, pris dans le registre rs2*/
