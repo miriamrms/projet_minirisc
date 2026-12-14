@@ -2,6 +2,17 @@
 
 Émulateur du processeur **Mini-RISC** écrit en C (projet du cours d'Architecture des ordinateurs, ENSTA).
 
+## 🛠️ Compilation
+
+Depuis le dossier `projet_minirisc/` :
+
+```sh
+make -C minirisc   # compile mon émulateur  -> minirisc/build/minirisc
+make -C gold_vm    # compile l'émulateur de référence du prof -> gold_vm/gold_vm
+```
+
+- `make -C minirisc clean` supprime le dossier `build/` pour tout recompiler de zéro.
+
 ## 📝 Instructions
 
 Les tableaux ci-dessous montrent l'état des instructions du Mini-RISC, classées par format d'encodage (Tableaux 2 et 3 du PDF « 05 - ISA Mini-RISC »).

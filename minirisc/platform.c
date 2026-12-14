@@ -41,7 +41,7 @@ int platform_read(platform_t *plt, platform_access_type_t t, uint32_t addr, uint
         uint32_t read_data = 0;
 
         /* on lit les octets un par un et on les place dans read_data */
-        for(int i=0; i<size; i++){
+        for(uint32_t i=0; i<size; i++){
             read_data |= (uint32_t)mem[off + i] << (8*i);
         }
         *data = read_data;
@@ -66,7 +66,7 @@ int platform_write(platform_t *plt, platform_access_type_t t, uint32_t addr, uin
         uint8_t *mem = (uint8_t *) plt->memory;
         uint32_t off = addr - START_MEMORY;
 
-        for(int i=0; i<size; i++){
+        for(uint32_t i=0; i<size; i++){
         mem[off + i] =  (data >> (8*i)) & 0XFF;
         /* On decoupe data en octets
            l'octet de poids faible va à la plus petite adresse.

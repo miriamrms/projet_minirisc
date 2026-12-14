@@ -1,3 +1,6 @@
+#ifndef MINIRISC_PROCESSOR_H
+#define MINIRISC_PROCESSOR_H
+
 #include <inttypes.h>
 #include "platform.h"
 
@@ -111,3 +114,5 @@ void minirisc_decode_and_execute(minirisc_t *mr);
  * @return 0 if clean stop with the ebreak instruction, -1 if an error occured (e.g. misaligned or illegal memory access).
  */
 int minirisc_run(minirisc_t *mr);
+
+#endif /* MINIRISC_PROCESSOR_H */
