@@ -1,3 +1,8 @@
+#ifndef MINIRISC_PLATFORM_H
+#define MINIRISC_PLATFORM_H
+
+#include <inttypes.h>
+
 /**
  * Definition of a platform object
  */
@@ -59,3 +64,5 @@ int platform_write(platform_t *plt, platform_access_type_t access_type, uint32_t
  * @return 0 on success, -1 on error (cannot open file, etc)
  */
 int platform_load_program(platform_t *plt, const char *file_name);
+
+#endif /* MINIRISC_PLATFORM_H */
