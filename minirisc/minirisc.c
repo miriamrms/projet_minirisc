@@ -178,7 +178,7 @@ void minirisc_decode_and_execute(minirisc_t *mr){
             mr->next_PC = mr->PC + offset;
             break;
         }
-        case OP_JALR:
+        case OP_JALR:{
         /* immediat est sur les bits 31-20 (12 bits) */
             uint32_t offset = (mr->IR >> 20) & 0xFFF;
 
@@ -194,42 +194,132 @@ void minirisc_decode_and_execute(minirisc_t *mr){
             mr->regs[rd] = mr->PC + 4;
             /* Saut vers la cible. */
             mr->next_PC = target;
-            break;
+            break;}
 
 
-        /* Branchements (format B) */
+          
         case OP_BEQ: 
+           if (mr->regs[rs1] == mr->regs[rd])
+           /*on compare les deux registres rs1 et rd s'ils sont egaux on saute une distance 
+        qui est deja presente dans les bits 20 a 31 sinon on fait rien on saute a pc+4*/ 
+                mr->next_PC = mr->PC + imm_B(mr->IR);
             break;
         case OP_BNE: 
+            if (mr->regs[rs1] != mr->regs[rd])
+               /*on compare les deux registres rs1 et rd s'ils ne sont pas egaux on saute une distance 
+        qui est deja presente dans les bits 20 a 31 sinon on fait rien on saute a pc+4*/ 
+                mr->next_PC = mr->PC + imm_B(mr->IR);
             break;
         case OP_BLT:
+           /*on fait une comparaison signée entre rs1 et rd si rs1<rd on saute une distance 
+        qui est deja presente dans les bits 20 a 31 sinon on fait rien on saute a pc+4*/ 
+        if ((int32_t)mr->regs[rs1] < (int32_t)mr->regs[rd])
+                mr->next_PC = mr->PC + imm_B(mr->IR);
             break;
         case OP_BGE: 
+         /*on fait une comparaison signée entre rs1 et rd si rs1>=rd on saute une distance 
+        qui est deja presente dans les bits 20 a 31 sinon on fait rien on saute a pc+4*/ 
+        if ((int32_t)mr->regs[rs1] >= (int32_t)mr->regs[rd])
+                mr->next_PC = mr->PC + imm_B(mr->IR);
             break; 
         case OP_BLTU: 
+         /*on compare les deux registres rs1 et rd si rs1<rd on saute une distance 
+        qui est deja presente dans les bits 20 a 31 sinon on fait rien on saute a pc+4
+        la difference entre cette instruction et OP_BLT est ce que la comparaison ici est non signée*/ 
+        if (mr->regs[rs1] < mr->regs[rd])
+                mr->next_PC = mr->PC + imm_B(mr->IR);
             break;
         case OP_BGEU:
+         /*on compare les deux registres rs1 et rd si rs1>=rd on saute une distance 
+        qui est deja presente dans les bits 20 a 31 sinon on fait rien on saute a pc+4
+        la difference entre cette instruction et OP_BGE est ce que la comparaison ici est non signée*/ 
+        if (mr->regs[rs1] >= mr->regs[rd])
+                mr->next_PC = mr->PC + imm_B(mr->IR);
             break;
 
 
         /* Lectures memoire (format I) */
-        case OP_LB: 
+       case OP_LB: {
+            uint32_t addr = mr->regs[rs1] + imm_I(mr->IR);
+            /*rs1 est un registre quio contient l'adresse de base (bits 16..12)
+            imm_I(mr->IR) : decalage (offset) ajoute a l'adresse (bits 31..20)
+            on calcule l'adresse ou on veut lire de la memoire en additionant l'adr de rs1 avec l'offset */
+            uint32_t val;
+            if (platform_read(mr->platform, PLATFORM_ACCESS_BYTE, addr, &val) != 0) {
+                /*on va a l'adresse calculé et on lit slt un octet et on le met dans le variable val*/
+                mr->error = 1;
+                mr->halt = 1;
+                /*si l'operation ne marche pas en renvoie un erreur*/
+                return;
+            }
+
+            mr->regs[rd] = (int32_t)(int8_t)(val & 0xFF);/*ds cette instr l'octet est vu comme signé
+            donc qd on lit la valeur de l'octet on recopie le bit de signe sur les 32 bits donc valeur entre -128 et 127
+            et on le met ds le registre rd*/
             break;
-        case OP_LH: 
+        }
+
+        case OP_LH: {
+            /*on fait la meme chose que OP_LB mais ici on lit deux octets et pas slt un*/
+            uint32_t addr = mr->regs[rs1] + imm_I(mr->IR);
+            uint32_t val;
+            if (platform_read(mr->platform, PLATFORM_ACCESS_HALF, addr, &val) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
+           /*  la valeur est vue comme signee (-32768..32767) */
+            mr->regs[rd] = (int32_t)(int16_t)(val & 0xFFFF);
             break;
-        case OP_LW: 
+        }
+
+
+        case OP_LW: {
+            /*ici on lit 4 octets et puisqu'on lit 32 bits on n'a pas le probleme de signe*/
+            uint32_t addr = mr->regs[rs1] + imm_I(mr->IR);
+            uint32_t val;
+            if (platform_read(mr->platform, PLATFORM_ACCESS_WORD, addr, &val) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
+            mr->regs[rd] = val;
             break;
-        case OP_LBU: 
+        }
+
+      
+        case OP_LBU: {
+            uint32_t addr = mr->regs[rs1] + imm_I(mr->IR);
+            uint32_t val;
+            if (platform_read(mr->platform, PLATFORM_ACCESS_BYTE, addr, &val) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
+            /*ici on fait la meme chose que l'instr OP_LB mais ici l'octet est considere comme non signe
+            donc les 24 bits du haut sont mis a 0 donc valeur entre 0 et 255*/
+            mr->regs[rd] = val & 0xFF;
             break;
-        case OP_LHU:
+        }
+
+        case OP_LHU: {
+            /*meme chose que OP_LBU mais on lit 2 octets les 16 bits du haut sont mis a 0 (valeur entre 0 et 65535) */
+            uint32_t addr = mr->regs[rs1] + imm_I(mr->IR);
+            uint32_t val;
+            if (platform_read(mr->platform, PLATFORM_ACCESS_HALF, addr, &val) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
+            mr->regs[rd] = val & 0xFFFF;
             break;
+        }
 
 
         /* Ecritures memoire (format S) */
         case OP_SB: {
 
             uint32_t addr = mr->regs[rs1] + imm_S(mr->IR);
-            
             if(platform_write(mr->platform, PLATFORM_ACCESS_BYTE, addr, mr->regs[rd] & 0xFF) != 0) {
                 mr->error = 1;
                 mr->halt = 1;
