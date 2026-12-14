@@ -320,9 +320,9 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Ecritures memoire (format S) */
         case OP_SB: {
-
             uint32_t addr = mr->regs[rs1] + imm_S(mr->IR);
-            if(platform_write(mr->platform, PLATFORM_ACCESS_BYTE, addr, mr->regs[rd] & 0xFF) != 0) {
+            if(platform_write(mr->platform, PLATFORM_ACCESS_BYTE, addr, mr->regs[rd] & 0xFF) 
+            != 0) {
                 mr->error = 1;
                 mr->halt = 1;
                 return;
@@ -330,10 +330,29 @@ void minirisc_decode_and_execute(minirisc_t *mr){
             break;
         }
 
-        case OP_SH: 
+      case OP_SH: {
+           /*on prend 2 octets du registre pour les mettre dans 2 cases de la mémoire*/
+            uint32_t addr = mr->regs[rs1] + imm_S(mr->IR);
+              /*on calcule l'adresse */
+              /* rd : ici c'est RS2, le registre dont on ecrit la valeur on garde seulement les 16 bits du bas de la valeur (& 0xFFFF)*/
+            if (platform_write(mr->platform, PLATFORM_ACCESS_HALF, addr, mr->regs[rd] & 0xFFFF) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
             break;
-        case OP_SW:
+        }
+
+        case OP_SW: {
+            /*ecrit 4 octets en memoire meme chose que SH, mais on ecrit le registre en entier */
+            uint32_t addr = mr->regs[rs1] + imm_S(mr->IR);
+            if (platform_write(mr->platform, PLATFORM_ACCESS_WORD, addr, mr->regs[rd]) != 0) {
+                mr->error = 1;
+                mr->halt = 1;
+                return;
+            }
             break;
+        }
 
 
         /* Multiplication et division (format R) */
@@ -356,14 +375,52 @@ void minirisc_decode_and_execute(minirisc_t *mr){
             mr->regs[rd] = (uint32_t)(((uint64_t)mr->regs[rs1] * (uint64_t)mr->regs[rs2]) >> 32);
             break;
 
-        case OP_DIV: 
+        case OP_DIV: {
+            int32_t a = (int32_t)mr->regs[rs1];/*le nombre qu'on divise, pris dans le registre rs1*/
+            int32_t b = (int32_t)mr->regs[rs2];/*le diviseur, pris dans le registre rs2*/
+            if (b == 0)
+                mr->regs[rd] = 0xFFFFFFFF;/*div par 0 impossible donc qd le den est 0 on met -1 ds le reg*/
+            else if (a == INT32_MIN && b == -1)/*Le calcul -2 147 483 648 / -1 devrait donner +2 147 483 648, qui est trop grand pour tenir dans 32 bits*/
+                mr->regs[rd] = (uint32_t)INT32_MIN;
+            else
+                mr->regs[rd] = (uint32_t)(a / b);/*sinon on fait la div normale*/
             break;
-        case OP_DIVU: 
+        }
+
+      
+        case OP_DIVU: {
+            /*  division non signee  rd = rs1 / rs2*/
+            uint32_t a = mr->regs[rs1];
+            uint32_t b = mr->regs[rs2];
+            if (b == 0)
+                mr->regs[rd] = 0xFFFFFFFF; /* Division par 0 le resultat vaut 0xFFFFFFFF (le plus grand nombre) */
+            else
+                mr->regs[rd] = a / b;
             break;
-        case OP_REM: 
+        }
+
+
+        case OP_REM: {
+            int32_t a = (int32_t)mr->regs[rs1];
+            int32_t b = (int32_t)mr->regs[rs2];
+            if (b == 0)
+                mr->regs[rd] = (uint32_t)a; /*division par 0 : le reste vaut rs1*/
+            else if (a == INT32_MIN && b == -1)/* INT32_MIN % -1 le reste vaut 0*/
+                mr->regs[rd] = 0;
+            else
+                mr->regs[rd] = (uint32_t)(a % b);
             break;
-        case OP_REMU:
+        }
+
+        case OP_REMU: {
+            uint32_t a = mr->regs[rs1];
+            uint32_t b = mr->regs[rs2];
+            if (b == 0)
+                mr->regs[rd] = a; / * Division par 0 : le reste vaut rs1 */
+            else
+                mr->regs[rd] = a % b;
             break;
+        }
 
 
         /* Systeme */
