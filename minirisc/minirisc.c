@@ -165,8 +165,37 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Sauts */
         case OP_JAL: 
+        {
+              /* Les bits 31-12 de IR contiennent imm[20:1] (20 bits)
+               On les extrait puis on decale de 1 a gauche le bit 0 de l'offset vaut toujours 0 */
+            uint32_t offset = ((mr->IR >> 12) & 0xFFFFF) << 1;
+            /* si le bit 20 vaut 1, l'offset est negatif on met les bits 21 a 31 a 1. */
+            if (offset & (1u << 20)) {
+                offset |= 0xFFE00000;
+            }
+            /* rd recoit l'adresse de retour */
+            mr->regs[rd] = mr->PC + 4;
+            /* la nouvelle adresse sera appliquee a la fin de la fonction par mr->PC = mr->next_PC. */
+            mr->next_PC = mr->PC + offset;
             break;
+        }
+
         case OP_JALR:
+        /* immediat est sur les bits 31-20 (12 bits) */
+            uint32_t offset = (mr->IR >> 20) & 0xFFF;
+
+        /* Extension de signe : le bit de signe est le bit 11.
+        S'il vaut 1, on met les bits 12 a 31 a 1. */
+            if (offset & (1u << 11)) {
+                offset |= 0xFFFFF000;
+            }
+        /* Adresse cible = rs + offset, avec le bit 0 force a 0.
+        On la calcule AVANT d'ecrire dans rd, au cas ou rd == rs */
+            uint32_t target = (mr->regs[rs1] + offset) & 0xFFFFFFFE;
+            /* rd recoit l'adresse de retour. */
+            mr->regs[rd] = mr->PC + 4;
+            /* Saut vers la cible. */
+            mr->next_PC = target;
             break;
 
 
@@ -219,13 +248,24 @@ void minirisc_decode_and_execute(minirisc_t *mr){
 
         /* Multiplication et division (format R) */
         case OP_MUL: 
+            mr->regs[rd] = mr->regs[rs1] * mr->regs[rs2];
             break;
+
         case OP_MULH: 
+            /* 32 bits de poids fort de rs1 (signe) x rs2 (signe) */
+            mr->regs[rd] = (uint32_t)(((int64_t)(int32_t)mr->regs[rs1] * (int64_t)(int32_t)mr->regs[rs2]) >> 32);      
             break;
+
         case OP_MULHSU: 
+            /* 32 bits de poids fort de rs1 (signe) x rs2 (non signe) */
+            mr->regs[rd] = (uint32_t)(((int64_t)(int32_t)mr->regs[rs1] * (int64_t)mr->regs[rs2]) >> 32);
             break;
+
         case OP_MULHU:
+            /* 32 bits de poids fort, non signe x non signe */
+            mr->regs[rd] = (uint32_t)(((uint64_t)mr->regs[rs1] * (uint64_t)mr->regs[rs2]) >> 32);
             break;
+
         case OP_DIV: 
             break;
         case OP_DIVU: 
